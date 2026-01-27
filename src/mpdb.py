@@ -85,9 +85,9 @@ class Mbdb:
         If no breakpoints are set, return an empty list.
         """
         return (
-            filename in self.breaks
+            (filename in self.breaks
             and lineno in self.breaks[filename]
-            and Breakpoint.bplist[filename, lineno]
+            and Breakpoint.bplist[filename, lineno])
             or []
         )
 
@@ -187,7 +187,7 @@ class Mbdb:
         If no breakpoints were set, return an error message.
         """
         if filename not in self.breaks:
-            return "There are no breakpoints in %s" % filename
+            return f"There are no breakpoints in {filename}"
         if lineno not in self.breaks[filename]:
             return "There is no breakpoint at %s:%d" % (filename, lineno)
         for bp in Breakpoint.bplist[filename, lineno][:]:
@@ -216,7 +216,7 @@ class Mbdb:
         try:
             number = int(arg)
         except ValueError:
-            raise ValueError("Non-numeric breakpoint number %s" % arg) from None
+            raise ValueError(f"Non-numeric breakpoint number {arg}") from None
         try:
             bp = Breakpoint.bpbynumber[number]
         except IndexError:
@@ -290,7 +290,7 @@ def effective(file, line, frame):
             try:
                 # Even tho MicroPython eval statement is limited
                 # to just globals it is till useful
-                val = eval(b.cond, frame.f_globals, frame.f_globals)  # noqa:PGH001,S307
+                val = eval(b.cond, frame.f_globals, frame.f_globals)
                 if val:
                     if b.ignore > 0:
                         b.ignore -= 1
@@ -474,7 +474,7 @@ class Cmd:
         If this method is not overridden, it prints an error message and
         returns.
         """
-        sys.stdout.write("*** Unknown syntax: %s\n" % line)
+        sys.stdout.write(f"*** Unknown syntax: {line}\n")
 
     def emptyline(self):
         """Called when an empty line is entered in response to the prompt.
@@ -496,7 +496,7 @@ class Cmd:
             try:
                 func = getattr(self, "help_" + arg)
             except AttributeError:
-                sys.stdout.write("%s\n" % str(self.nohelp % (arg,)))
+                sys.stdout.write(f"{self.nohelp % (arg,)!s}\n")
                 return
             func()
         else:
@@ -521,16 +521,16 @@ class Cmd:
                         del help[cmd]
                     else:
                         cmds_undoc.append(cmd)
-            sys.stdout.write("%s\n" % str(self.doc_leader))
+            sys.stdout.write(f"{self.doc_leader!s}\n")
             self.print_topics(self.doc_header, cmds_doc, 15, 80)
             self.print_topics(self.misc_header, list(help.keys()), 15, 80)
             self.print_topics(self.undoc_header, cmds_undoc, 15, 80)
 
     def print_topics(self, header, cmds, cmdlen, maxcol):  # noqa:ARG002
         if cmds:
-            sys.stdout.write("%s\n" % str(header))
+            sys.stdout.write(f"{header!s}\n")
             if self.ruler:
-                sys.stdout.write("%s\n" % str(self.ruler * len(header)))
+                sys.stdout.write(f"{self.ruler * len(header)!s}\n")
             for cmd in cmds:
                 print(cmd)
             sys.stdout.write("\n")
@@ -599,7 +599,7 @@ class Mpdb(Mbdb, Cmd):
                 bplist = [bp for bp in Breakpoint.bpbynumber if bp]
                 self.clear_all_breaks()
                 for bp in bplist:
-                    self.message("Deleted %s" % bp)
+                    self.message(f"Deleted {bp}")
             return
         if ":" in arg:
             # Make sure it works for "clear C:\foo\bar.py:12"
@@ -609,7 +609,7 @@ class Mpdb(Mbdb, Cmd):
             try:
                 lineno = int(arg)
             except ValueError:
-                err = "Invalid line number (%s)" % arg
+                err = f"Invalid line number ({arg})"
             else:
                 bplist = self.get_breaks(filename, lineno)
                 err = self.clear_break(filename, lineno)
@@ -617,7 +617,7 @@ class Mpdb(Mbdb, Cmd):
                 self.error(err)
             else:
                 for bp in bplist:
-                    self.message("Deleted %s" % bp)
+                    self.message(f"Deleted {bp}")
             return
         numberlist = arg.split()
         for i in numberlist:
@@ -627,7 +627,7 @@ class Mpdb(Mbdb, Cmd):
                 self.error(err)
             else:
                 self.clear_bpbynumber(i)
-                self.message("Deleted %s" % bp)
+                self.message(f"Deleted {bp}")
 
     do_cl = do_clear  # 'c' is already an abbreviation for 'continue'
 
@@ -682,7 +682,7 @@ class Mpdb(Mbdb, Cmd):
             try:
                 lineno = int(arg)
             except ValueError:
-                self.error("Error in argument: %r" % arg)
+                self.error(f"Error in argument: {arg!r}")
                 return
             if lineno <= self.curframe.f_lineno:
                 self.error('"until" line number is smaller than current line number')
@@ -729,7 +729,7 @@ class Mpdb(Mbdb, Cmd):
         repr(self._getval(arg))
 
     def _getval(self, arg):
-        return eval(arg, self.curframe.f_globals, self.curframe.f_globals)  # noqa:PGH001,S307
+        return eval(arg, self.curframe.f_globals, self.curframe.f_globals)
 
     def user_line(self, frame):
         out_info = f"{frame.f_code.co_filename}:{frame.f_lineno}"
@@ -747,7 +747,7 @@ _db = None
 
 def breakpoint():  # noqa:A001
     "mimic CPython's `breakpoint`"
-    global _db  # noqa:PLW0603
+    global _db
     if _db is None:
         _db = Mpdb()
     _db.set_trace()
