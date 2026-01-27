@@ -189,7 +189,7 @@ class Mbdb:
         if filename not in self.breaks:
             return f"There are no breakpoints in {filename}"
         if lineno not in self.breaks[filename]:
-            return "There is no breakpoint at %s:%d" % (filename, lineno)
+            return f"There is no breakpoint at {filename}:{lineno}"
         for bp in Breakpoint.bplist[filename, lineno][:]:
             bp.deleteMe()
         self._prune_breaks(filename, lineno)
@@ -220,9 +220,9 @@ class Mbdb:
         try:
             bp = Breakpoint.bpbynumber[number]
         except IndexError:
-            raise ValueError("Breakpoint number %d out of range" % number) from None
+            raise ValueError(f"Breakpoint number {number} out of range") from None
         if bp is None:
-            raise ValueError("Breakpoint %d already deleted" % number)
+            raise ValueError(f"Breakpoint {number} already deleted")
         return bp
 
     def _prune_breaks(self, filename, lineno):
