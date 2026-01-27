@@ -1,6 +1,7 @@
 """
 A rudimentary debugger for MicroPython.
 """
+
 from __future__ import annotations
 
 import gc
@@ -385,7 +386,7 @@ class Breakpoint:
         """
         disp = "del  " if self.temporary else "keep "
         disp += "yes  " if self.enabled else "no   "
-        ret = f"{self.number :-4d}breakpoint   {disp} at {self.file}:{self.line}"
+        ret = f"{self.number:-4d}breakpoint   {disp} at {self.file}:{self.line}"
         if self.cond:
             ret += f"\n\tstop only if {self.cond}"
         if self.ignore:
